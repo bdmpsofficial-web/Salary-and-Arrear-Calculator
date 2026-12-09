@@ -1,0 +1,215 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTeacherProfile(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'teacherName', 'designation', 'schoolName',
+        'udiseCode', 'pranOrEmpId', 'bankAccount', 'ifsc',
+        'joiningSession', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'teacherName', 'designation', 'schoolName',
+        'udiseCode', 'pranOrEmpId', 'bankAccount', 'ifsc',
+        'joiningSession', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+      data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.teacherName is string && data.teacherName.size() <= 100 &&
+      data.designation is string && data.designation.size() <= 100 &&
+      data.schoolName is string && data.schoolName.size() <= 150 &&
+      data.udiseCode is string && data.udiseCode.size() <= 20 &&
+      data.pranOrEmpId is string && data.pranOrEmpId.size() <= 40 &&
+      data.bankAccount is string && data.bankAccount.size() <= 40 &&
+      data.ifsc is string && data.ifsc.size() <= 20 &&
+      data.joiningSession is string && data.joiningSession.size() <= 10 &&
+      data.joiningSession in ['2023-24', '2024-25', '2025-26', '2026-27'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidRateRule(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'effectiveFrom', 'basicPay', 'daPercent',
+        'hraType', 'hraValue', 'note', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'effectiveFrom', 'basicPay', 'daPercent',
+        'hraType', 'hraValue', 'note', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+      data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.effectiveFrom is string && data.effectiveFrom.size() == 7 && data.effectiveFrom.matches('^\\d{4}-\\d{2}$') &&
+      data.basicPay is number && data.basicPay >= 0 && data.basicPay <= 500000 &&
+      data.daPercent is number && data.daPercent >= 0 && data.daPercent <= 200 &&
+      data.hraType is string && data.hraType.size() <= 10 && data.hraType in ['percent', 'fixed'] &&
+      data.hraValue is number && data.hraValue >= 0 && data.hraValue <= 100000 &&
+      data.note is string && data.note.size() <= 200 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidMonthRecord(data, userId, monthKey) {
+      return data.keys().hasAll([
+        'ownerId', 'monthKey', 'session', 'totalDaysInMonth',
+        'workingDays', 'lwpDays', 'baseMonthlyPay', 'daPercent',
+        'hraType', 'hraValue', 'basicDue', 'daDue', 'hraDue',
+        'basicReceived', 'daReceived', 'hraReceived',
+        'billNo', 'paidDate', 'remarks', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'monthKey', 'session', 'totalDaysInMonth',
+        'workingDays', 'lwpDays', 'baseMonthlyPay', 'daPercent',
+        'hraType', 'hraValue', 'basicDue', 'daDue', 'hraDue',
+        'basicReceived', 'daReceived', 'hraReceived',
+        'billNo', 'paidDate', 'remarks', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+      data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.monthKey is string && data.monthKey == monthKey && data.monthKey.size() == 7 && data.monthKey.matches('^\\d{4}-\\d{2}$') &&
+      data.session is string && data.session.size() == 7 && data.session.matches('^\\d{4}-\\d{2}$') &&
+      data.totalDaysInMonth is number && data.totalDaysInMonth >= 28 && data.totalDaysInMonth <= 31 &&
+      data.workingDays is number && data.workingDays >= 0 && data.workingDays <= 31 &&
+      data.lwpDays is number && data.lwpDays >= 0 && data.lwpDays <= 31 &&
+      data.baseMonthlyPay is number && data.baseMonthlyPay >= 0 && data.baseMonthlyPay <= 500000 &&
+      data.daPercent is number && data.daPercent >= 0 && data.daPercent <= 200 &&
+      data.hraType is string && data.hraType.size() <= 10 && data.hraType in ['percent', 'fixed'] &&
+      data.hraValue is number && data.hraValue >= 0 && data.hraValue <= 100000 &&
+      data.basicDue is number && data.basicDue >= 0 && data.basicDue <= 500000 &&
+      data.daDue is number && data.daDue >= 0 && data.daDue <= 500000 &&
+      data.hraDue is number && data.hraDue >= 0 && data.hraDue <= 200000 &&
+      data.basicReceived is number && data.basicReceived >= 0 && data.basicReceived <= 500000 &&
+      data.daReceived is number && data.daReceived >= 0 && data.daReceived <= 500000 &&
+      data.hraReceived is number && data.hraReceived >= 0 && data.hraReceived <= 200000 &&
+      data.billNo is string && data.billNo.size() <= 60 &&
+      data.paidDate is string && data.paidDate.size() <= 20 &&
+      data.remarks is string && data.remarks.size() <= 400 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReceipt(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'receiptType', 'receiptDate', 'billNo',
+        'monthKeys', 'basicAmount', 'daAmount', 'hraAmount',
+        'totalAmount', 'remarks', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'receiptType', 'receiptDate', 'billNo',
+        'monthKeys', 'basicAmount', 'daAmount', 'hraAmount',
+        'totalAmount', 'remarks', 'createdAt'
+      ]) &&
+      data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid &&
+      data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.receiptType is string && data.receiptType.size() <= 30 &&
+      data.receiptType in ['Regular Salary', 'Basic Arrear', 'DA Remaining', 'HRA Remaining'] &&
+      data.receiptDate is string && data.receiptDate.size() <= 20 &&
+      data.billNo is string && data.billNo.size() <= 60 &&
+      data.monthKeys is list && data.monthKeys.size() >= 1 && data.monthKeys.size() <= 24 &&
+      data.monthKeys[0] is string && data.monthKeys[0].size() == 7 &&
+      data.basicAmount is number && data.basicAmount >= 0 && data.basicAmount <= 2000000 &&
+      data.daAmount is number && data.daAmount >= 0 && data.daAmount <= 2000000 &&
+      data.hraAmount is number && data.hraAmount >= 0 && data.hraAmount <= 1000000 &&
+      data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 5000000 &&
+      data.remarks is string && data.remarks.size() <= 400 &&
+      data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) &&
+        isValidTeacherProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidTeacherProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'teacherName', 'designation', 'schoolName', 'udiseCode',
+          'pranOrEmpId', 'bankAccount', 'ifsc', 'joiningSession', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /rateRules/{ruleId} {
+        allow get: if isValidId(userId) && isValidId(ruleId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(ruleId) && isOwner(userId) &&
+          isValidRateRule(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(ruleId) && isOwner(userId) &&
+          isValidRateRule(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'effectiveFrom', 'basicPay', 'daPercent', 'hraType', 'hraValue', 'note', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(ruleId) && isOwner(userId);
+      }
+
+      match /months/{monthKey} {
+        allow get: if isValidId(userId) && isValidId(monthKey) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(monthKey) && isOwner(userId) &&
+          isValidMonthRecord(incoming(), userId, monthKey) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(monthKey) && isOwner(userId) &&
+          isValidMonthRecord(incoming(), userId, monthKey) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().monthKey == existing().monthKey &&
+          incoming().session == existing().session &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalDaysInMonth', 'workingDays', 'lwpDays', 'baseMonthlyPay', 'daPercent',
+            'hraType', 'hraValue', 'basicDue', 'daDue', 'hraDue',
+            'basicReceived', 'daReceived', 'hraReceived',
+            'billNo', 'paidDate', 'remarks', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(monthKey) && isOwner(userId);
+      }
+
+      match /receipts/{receiptId} {
+        allow get: if isValidId(userId) && isValidId(receiptId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(receiptId) && isOwner(userId) &&
+          isValidReceipt(incoming(), userId) &&
+          incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(receiptId) && isOwner(userId);
+      }
+    }
+  }
+}

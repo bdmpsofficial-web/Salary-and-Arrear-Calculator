@@ -1,0 +1,162 @@
+{
+  "entities": {
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Private teacher profile, school details, bank info, and joining session.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "maxLength": 100 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "schoolName": { "type": "string", "maxLength": 150 },
+        "udiseCode": { "type": "string", "maxLength": 20 },
+        "pranOrEmpId": { "type": "string", "maxLength": 40 },
+        "bankAccount": { "type": "string", "maxLength": 40 },
+        "ifsc": { "type": "string", "maxLength": 20 },
+        "joiningSession": { "type": "string", "maxLength": 10, "enum": ["2023-24", "2024-25", "2025-26", "2026-27"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "teacherName",
+        "designation",
+        "schoolName",
+        "udiseCode",
+        "pranOrEmpId",
+        "bankAccount",
+        "ifsc",
+        "joiningSession",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RateRule": {
+      "title": "RateRule",
+      "description": "Date-effective pay scale, DA percentage, and HRA calculation rule.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "effectiveFrom": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "basicPay": { "type": "number" },
+        "daPercent": { "type": "number" },
+        "hraType": { "type": "string", "maxLength": 10, "enum": ["percent", "fixed"] },
+        "hraValue": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "effectiveFrom",
+        "basicPay",
+        "daPercent",
+        "hraType",
+        "hraValue",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthRecord": {
+      "title": "MonthRecord",
+      "description": "Monthly absentee claim, calculated dues, component-wise receipts, and remarks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "session": { "type": "string", "maxLength": 7, "pattern": "^\\d{4}-\\d{2}$" },
+        "totalDaysInMonth": { "type": "number" },
+        "workingDays": { "type": "number" },
+        "lwpDays": { "type": "number" },
+        "baseMonthlyPay": { "type": "number" },
+        "daPercent": { "type": "number" },
+        "hraType": { "type": "string", "maxLength": 10, "enum": ["percent", "fixed"] },
+        "hraValue": { "type": "number" },
+        "basicDue": { "type": "number" },
+        "daDue": { "type": "number" },
+        "hraDue": { "type": "number" },
+        "basicReceived": { "type": "number" },
+        "daReceived": { "type": "number" },
+        "hraReceived": { "type": "number" },
+        "billNo": { "type": "string", "maxLength": 60 },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "remarks": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "monthKey",
+        "session",
+        "totalDaysInMonth",
+        "workingDays",
+        "lwpDays",
+        "baseMonthlyPay",
+        "daPercent",
+        "hraType",
+        "hraValue",
+        "basicDue",
+        "daDue",
+        "hraDue",
+        "basicReceived",
+        "daReceived",
+        "hraReceived",
+        "billNo",
+        "paidDate",
+        "remarks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SalaryReceipt": {
+      "title": "SalaryReceipt",
+      "description": "Tagged regular salary or component arrear receipt covering one or more months.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptType": { "type": "string", "maxLength": 30, "enum": ["Regular Salary", "Basic Arrear", "DA Remaining", "HRA Remaining"] },
+        "receiptDate": { "type": "string", "maxLength": 20 },
+        "billNo": { "type": "string", "maxLength": 60 },
+        "monthKeys": { "type": "array" },
+        "basicAmount": { "type": "number" },
+        "daAmount": { "type": "number" },
+        "hraAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "receiptType",
+        "receiptDate",
+        "billNo",
+        "monthKeys",
+        "basicAmount",
+        "daAmount",
+        "hraAmount",
+        "totalAmount",
+        "remarks",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Private teacher profile document isolated per authenticated user."
+    },
+    "/users/{userId}/rateRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/RateRule" },
+      "description": "Date-effective Pay, DA %, and HRA rate rules for the teacher."
+    },
+    "/users/{userId}/months/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthRecord" },
+      "description": "Monthly absentee claim and component-wise salary ledger rows."
+    },
+    "/users/{userId}/receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/SalaryReceipt" },
+      "description": "Audit log of regular salary and arrear receipt disbursements."
+    }
+  }
+}

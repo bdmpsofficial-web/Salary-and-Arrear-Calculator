@@ -1,0 +1,6 @@
+{
+  "name": "Session-Wise Teacher Salary & Arrear Tracker",
+  "description": "Clean, light-mode mobile-first web app for tracking monthly absentee claims, separate DA and HRA calculations, irregular payments, and session-wise teacher salary arrears from 2023-24 onward.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
